@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Letter for You</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400&display=swap');
+
+        :root {
+            --primary-red: #b71c1c;
+            --secondary-red: #d32f2f;
+            --bg-pink: #fce4ec;
+            --text-color: #4a4a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background Hearts */
+        .background-hearts {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-heart {
+            position: absolute;
+            bottom: -20px;
+            width: 20px;
+            height: 20px;
+            background-color: rgba(233, 30, 99, 0.2);
+            mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') no-repeat center;
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>') no-repeat center;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-100vh) rotate(45deg); opacity: 0; }
+        }
+
+        /* Main Container */
+        .scene {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Envelope Container */
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+            transition: all 0.5s ease;
+        }
+
+        .envelope:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Envelope Parts */
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-red), var(--secondary-red));
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 25px rgba(183, 28, 28, 0.4);
+            z-index: 1;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            background: linear-gradient(to bottom, #e53935, var(--secondary-red));
+            border-radius: 10px 10px 0 0;
+            transform-origin: top;
+            transition: transform 0.5s ease;
+            z-index: 2;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .flap::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 40px solid var(--primary-red);
+            opacity: 0.6;
+        }
+
+        /* The Letter (Hidden initially) */
+        .letter {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.5);
+            width: 85%;
+            max-width: 400px;
+            min-height: 300px;
+            background: #fff;
+            z-index: 10;
+            padding: 40px 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border-radius: 5px;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+
+        .letter-content {
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.4rem;
+            color: var(--text-color);
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Animation States */
+        
+        /* When envelope opens */
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope.open + .letter {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Hide envelope when letter is shown */
+        .scene.show-letter .envelope {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.8);
+            pointer-events: none;
+        }
+
+        .scene.show-letter .letter {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        /* Replay Button */
+        .replay-btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: var(--primary-red);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(183, 28, 28, 0.3);
+        }
+
+        .replay-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .replay-btn:hover {
+            background: var(--secondary-red);
+            transform: scale(1.05);
+        }
+
+        /* Hint Text */
+        .hint {
+            margin-top: 20px;
+            color: #888;
+            font-size: 0.9rem;
+            opacity: 0.6;
+            transition: opacity 0.3s;
+        }
+
+        /* Particle Effect */
+        .particle {
+            position: absolute;
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 20;
+            animation: particleFloat 1.5s ease-out forwards;
+        }
+
+        @keyframes particleFloat {
+            0% { transform: translate(0, 0) scale(0); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Background Hearts -->
+    <div class="background-hearts" id="bgHearts"></div>
+
+    <!-- Main Scene -->
+    <div class="scene" id="scene">
+        
+        <!-- Envelope -->
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="envelope-body"></div>
+        </div>
+
+        <!-- Letter -->
+        <div class="letter" id="letter">
+            <p class="letter-content">
+                My Love,<br><br>
+                Thankyou for everything and always there for me no matter what happen sorry for being 
+                unable to understand you sometimes just becasue i want you to be more caring than i am so 
+                doing things that can annoy you is the way how i appriciate the love that you givin to me 
+                thankuou for everything and iloveyousomuchh forever i hope we both became successful in life
+                and palagi kang mag iingat san ka man mapunta mahal kita ng higit pa sa pagmamahal mo sakin.<br><br>
+                I love you forever. ❤️
+            </p>
+        </div>
+
+        <!-- Controls -->
+        <button class="replay-btn" id="replayBtn">Replay ❤️</button>
+        <p class="hint" id="hint">Tap the envelope to open</p>
+
+    </div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        const envelope = document.getElementById('envelope');
+        const letter = document.getElementById('letter');
+        const replayBtn = document.getElementById('replayBtn');
+        const hint = document.getElementById('hint');
+
+        let isOpen = false;
+
+        // Create background hearts
+        function createBackgroundHeart() {
+            const container = document.getElementById('bgHearts');
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            
+            const size = Math.random() * 15 + 10;
+            heart.style.width = `${size}px`;
+            heart.style.height = `${size}px`;
+            heart.style.left = `${Math.random() * 100}%`;
+            heart.style.animationDuration = `${Math.random() * 8 + 8}s`;
+            
+            container.appendChild(heart);
+            setTimeout(() => heart.remove(), 16000);
+        }
+        setInterval(createBackgroundHeart, 1500);
+
+        // Burst effect
+        function createBurst(x, y) {
+            for(let i=0; i<12; i++) {
+                const p = document.createElement('div');
+                p.innerHTML = '❤️';
+                p.classList.add('particle');
+                p.style.left = x + 'px';
+                p.style.top = y + 'px';
+                
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 60 + Math.random() * 80;
+                p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+                p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+                
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1500);
+            }
+        }
+
+        // Open letter
+        function openLetter() {
+            if(isOpen) return;
+            isOpen = true;
+            
+            // Trigger envelope open animation
+            envelope.classList.add('open');
+            
+            // Wait for flap to open, then show letter and hide envelope
+            setTimeout(() => {
+                scene.classList.add('show-letter');
+                
+                // Create burst effect
+                const rect = envelope.getBoundingClientRect();
+                createBurst(rect.left + rect.width/2, rect.top + rect.height/2);
+            }, 300);
+            
+            // Show replay button
+            setTimeout(() => {
+                replayBtn.classList.add('visible');
+                hint.style.opacity = '0';
+            }, 800);
+        }
+
+        // Close letter (Replay)
+        function closeLetter() {
+            isOpen = false;
+            
+            scene.classList.remove('show-letter');
+            envelope.classList.remove('open');
+            replayBtn.classList.remove('visible');
+            hint.style.opacity = '0.6';
+        }
+
+        // Event listeners
+        envelope.addEventListener('click', openLetter);
+        replayBtn.addEventListener('click', closeLetter);
+
+    </script>
+</body>
+</html>
